@@ -190,6 +190,42 @@ export function createAudio() {
     luck: () => seq('bell', ['A6', 'E6', 'A6', 'C#7'], 0.05, 0.14),
     sneak: () => seq('pluck', ['C5', null, 'E5', null, 'G5', null, 'C6'], 0.09, 0.12),
     toggle: () => tone('marimba', 'A5', 0, 0.1, 0.15),
+
+    // ---- Story & creature sounds ----
+    growl: () => {
+      sweep({ type: 'sawtooth', from: 95, to: 70, dur: 0.7, vol: 0.14, filterType: 'lowpass', filterFrom: 500, filterTo: 220 });
+      sweep({ noisy: true, dur: 0.6, vol: 0.07, filterType: 'bandpass', filterFrom: 400, filterTo: 250 });
+    },
+    hiss: () => sweep({ noisy: true, dur: 0.9, vol: 0.16, filterType: 'highpass', filterFrom: 3000, filterTo: 6000 }),
+    thud: () => { sweep({ from: 120, to: 45, dur: 0.25, vol: 0.4 }); sweep({ noisy: true, dur: 0.1, vol: 0.1, filterType: 'lowpass', filterFrom: 800, filterTo: 200 }); },
+    parry: () => { tone('bell', 'E6', 0, 0.15, 0.12); sweep({ noisy: true, dur: 0.08, vol: 0.12, filterType: 'highpass', filterFrom: 4000, filterTo: 6000 }); },
+    heal: () => seq('bell', ['C6', 'E6', 'G6', 'B6'], 0.08, 0.14, 0.4),
+    splash: () => sweep({ noisy: true, dur: 0.4, vol: 0.2, filterType: 'bandpass', filterFrom: 2500, filterTo: 600 }),
+    crunch: () => { for (let i = 0; i < 3; i++) sweep({ noisy: true, at: i * 0.1, dur: 0.08, vol: 0.14, filterType: 'lowpass', filterFrom: 2200, filterTo: 900 }); },
+    hooves: () => { for (let i = 0; i < 8; i++) sweep({ type: 'triangle', at: i * 0.17 + (i % 2) * 0.05, from: 260, to: 120, dur: 0.06, vol: 0.14 }); },
+    shout: () => sweep({ type: 'sawtooth', from: 260, to: 190, dur: 0.45, vol: 0.08, filterType: 'bandpass', filterFrom: 900, filterTo: 700 }),
+    rumble: () => {
+      sweep({ type: 'sine', from: 50, to: 32, dur: 2.2, vol: 0.4 });
+      sweep({ noisy: true, dur: 2.2, vol: 0.12, filterType: 'lowpass', filterFrom: 220, filterTo: 80 });
+    },
+    scream: () => {
+      sweep({ type: 'sawtooth', from: 700, to: 1100, dur: 0.6, vol: 0.06, filterType: 'bandpass', filterFrom: 1400, filterTo: 1800 });
+      sweep({ type: 'sawtooth', from: 520, to: 900, at: 0.15, dur: 0.7, vol: 0.05, filterType: 'bandpass', filterFrom: 1200, filterTo: 1500 });
+    },
+    sizzle: () => sweep({ noisy: true, dur: 0.7, vol: 0.12, filterType: 'highpass', filterFrom: 5000, filterTo: 8000 }),
+    glass: () => {
+      for (let i = 0; i < 6; i++) tone('bell', ['E7', 'G7', 'B6', 'D7', 'F#7', 'A6'][i], i * 0.04 + Math.random() * 0.03, 0.2, 0.1);
+      sweep({ noisy: true, dur: 0.5, vol: 0.14, filterType: 'highpass', filterFrom: 3000, filterTo: 7000 });
+    },
+    door: () => { sweep({ type: 'sawtooth', from: 180, to: 140, dur: 0.4, vol: 0.05, filterType: 'lowpass', filterFrom: 900, filterTo: 500 }); sweep({ from: 110, to: 50, at: 0.35, dur: 0.2, vol: 0.3 }); },
+    stone: () => {
+      sweep({ noisy: true, dur: 1.2, vol: 0.14, filterType: 'lowpass', filterFrom: 500, filterTo: 160 });
+      sweep({ from: 80, to: 40, at: 1.0, dur: 0.3, vol: 0.35 });
+    },
+    clank: () => { tone('bell', 'C5', 0, 0.3, 0.12); tone('bell', 'F#5', 0.02, 0.3, 0.08); sweep({ from: 300, to: 120, dur: 0.15, vol: 0.15 }); },
+    squeak: () => sweep({ type: 'sine', from: 2200, to: 3000, dur: 0.12, vol: 0.08 }),
+    crossbow: () => { sweep({ from: 400, to: 80, dur: 0.1, vol: 0.25 }); sweep({ noisy: true, at: 0.05, dur: 0.3, vol: 0.12, filterType: 'bandpass', filterFrom: 3000, filterTo: 1200 }); },
+    wind: () => sweep({ noisy: true, dur: 2.4, vol: 0.12, filterType: 'bandpass', filterFrom: 300, filterTo: 900 }),
   };
 
   function sfx(name, opts) {

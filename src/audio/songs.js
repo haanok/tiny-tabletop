@@ -3,20 +3,46 @@ import { melody, arp, bassline, pads, drums } from './synth.js';
 // Original looping tunes. `step` is seconds per step; each track compiles to events.
 
 export const SONGS = {
-  // Thimblecross: cheerful music-box village theme in C major
-  village: {
-    step: 60 / 104 / 2,
+  // Snowy streets of Waterdeep: slow D minor bells over cold pads
+  winter: {
+    step: 60 / 76 / 2,
     tracks: [
-      melody('bell', 0.32, `
-        E5 . G5 . C6 . G5 . | A5 . G5 E5 C5 . E5 . | F5 . A5 . C6 . A5 G5 | G5 - - . D5 . G5 . |
-        E5 . G5 . C6 . D6 . | E6 . D6 C6 A5 . C6 . | A5 . F5 . G5 . B5 D6 | C6 - - . . . . . `),
-      arp('pluck', 0.12, 'C Am F G C Am F,G C', [0, 2, 1, 2, 0, 2, 1, 2], 4, 8),
-      bassline('bass', 0.28, 'C Am F G C Am F,G C', 'R . . . 5 . . .', 2, 8),
-      drums({ x: 0.05, h: 0.04 }, '. . x . . . x .', 8),
+      pads('pad', 0.06, 'Dm Bb F C Dm Bb Gm A', 3, 8),
+      melody('bell', 0.2, `
+        D5 . . . F5 . A5 . | G5 - - - F5 . E5 . | F5 . . . C5 . F5 . | E5 - - - . . . . |
+        D5 . . . F5 . A5 . | D6 - - - C6 . Bb5 . | G5 . Bb5 . A5 . G5 . | A5 - - - . . . . `),
+      bassline('bass', 0.2, 'Dm Bb F C Dm Bb Gm A', 'R - - - 5 - - -', 2, 8),
+      melody('bell', 0.05, `
+        . . . . . . . . | . . A6 . . . . . | . . . . . . . . | . . . . . G6 . . |
+        . . . . . . . . | . . . . F6 . . . | . . . . . . . . | . . . E6 . . . . `),
     ],
   },
 
-  // Bogmire: slow, murky A minor with breathy flute and drips
+  // Lillian Temid in concert: a slow, sultry minor waltz. Beautiful, and slightly wrong.
+  concert: {
+    step: 60 / 96 / 2,
+    tracks: [
+      melody('flute', 0.15, `
+        E5 - - - A5 . | C6 - B5 - A5 . | F5 - - - A5 . | G#5 - - - - . |
+        E5 - A5 - C6 . | D6 - C6 - A5 . | F5 - E5 - D5 . | E5 - - - - . `),
+      bassline('bass', 0.24, 'Am Am Dm E Am F Dm,E Am', 'R . . . 5 .', 2, 6),
+      arp('pluck', 0.09, 'Am Am Dm E Am F Dm,E Am', ['.', '.', 'c', '.', 'c', '.'], 3, 6),
+      drums({ x: 0.04, k: 0.12 }, 'k . x . x .', 8),
+    ],
+  },
+
+  // After the fight: hollow and quiet
+  aftermath: {
+    step: 60 / 60 / 2,
+    tracks: [
+      pads('pad', 0.06, 'Am F C G', 3, 8),
+      melody('bell', 0.14, `
+        A5 - - - - - - - | . . . . C6 . B5 . | A5 - - - - - - - | G5 - - - E5 - - - |`),
+      bassline('bass', 0.16, 'Am F C G', 'R - - - - - - -', 2, 8),
+    ],
+  },
+
+  // Jail and basement: slow, murky A minor with breathy flute and drips
   bog: {
     step: 60 / 66 / 2,
     tracks: [
@@ -31,7 +57,7 @@ export const SONGS = {
     ],
   },
 
-  // Gullhaven: lilting 6/8 sea shanty on a squeezebox
+  // The Splintered Stair (and the Portal between sets): lilting 6/8 shanty on a squeezebox
   harbor: {
     step: 0.25,
     tracks: [
@@ -41,19 +67,6 @@ export const SONGS = {
       bassline('bass', 0.26, 'D D G A D Bm G,A D', 'R . . 5 . .', 2, 6),
       arp('pluck', 0.1, 'D D G A D Bm G,A D', ['.', '.', '.', 'c', '.', 'c'], 4, 6),
       drums({ k: 0.2, h: 0.05 }, 'k . . h . .', 8),
-    ],
-  },
-
-  // Shellshore Cove: breezy island marimba in F major
-  cove: {
-    step: 60 / 112 / 2,
-    tracks: [
-      melody('marimba', 0.34, `
-        C5 . F5 A5 . G5 F5 . | D5 . F5 A5 . G5 F5 D5 | Bb4 . D5 F5 . E5 D5 . | C5 - E5 . G5 . . . |
-        A5 . G5 F5 . A5 C6 . | D6 . C6 A5 . F5 D5 . | D5 . F5 . E5 . G5 . | F5 - - . . . . . `),
-      arp('marimba', 0.13, 'F Dm Bb C F Dm Bb,C F', ['.', 0, '.', 1, '.', 2, '.', 1], 4, 8),
-      bassline('bass', 0.26, 'F Dm Bb C F Dm Bb,C F', 'R . . R . 5 . .', 2, 8),
-      drums({ x: 0.06 }, 'x x x x x x x x', 8),
     ],
   },
 
@@ -72,8 +85,11 @@ export const SONGS = {
 };
 
 export const BOARD_SONG = {
-  thimblecross: 'village',
-  bogmire: 'bog',
-  gullhaven: 'harbor',
-  shellshore: 'cove',
+  prison: 'bog',
+  stair: 'harbor',
+  streets: 'winter',
+  road: 'winter',
+  portal: 'concert',
+  basement: 'bog',
+  alley: 'winter',
 };

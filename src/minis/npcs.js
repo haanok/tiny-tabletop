@@ -1,254 +1,124 @@
-import {
-  BoxGeometry,
-  ConeGeometry,
-  CylinderGeometry,
-  Group,
-  Mesh,
-  SphereGeometry,
-  TorusGeometry,
-} from 'three';
-import { createBase } from './base.js';
-import { paint, metal, castAll } from './materials.js';
-import { buildChibi, chibiMaterials, createIdle } from './chibi.js';
+import { buildHumanoid, makeMini } from './figure.js';
+import { buildJackal, buildJackalwere, buildRat, buildYuanTi, makeShapeshifter } from './creatures.js';
+import { seededRandom } from './materials.js';
 
-function bottle(color) {
-  const g = new Group();
-  const body = new Mesh(new SphereGeometry(0.035, 12, 10), paint(color, { roughness: 0.2, emissive: color, emissiveIntensity: 0.25 }));
-  body.position.y = 0.035;
-  const neck = new Mesh(new CylinderGeometry(0.012, 0.012, 0.03, 8), paint('#e8f4f2', { roughness: 0.2 }));
-  neck.position.y = 0.075;
-  const cork = new Mesh(new CylinderGeometry(0.014, 0.012, 0.015, 8), paint('#a57a4a'));
-  cork.position.y = 0.095;
-  g.add(body, neck, cork);
-  return g;
+// Every character on every board. `color` tints the name chip in dialogue.
+// Names live in i18n under npc.<id>.
+
+const human = (o, mini = {}) => () => makeMini(buildHumanoid(o), mini);
+
+const WATCH = { shirt: '#3e4a3a', coat: '#2f4a3a', coatLen: 'knee', pants: '#2c2a26', boots: '#1d1915', hat: 'kettle', right: 'halberd', belt: '#1e1a14' };
+const BANDIT = { shirt: '#3a3632', pants: '#26231f', boots: '#1a1714', cloak: '#2a2622', hat: 'hood', hatColor: '#2a2622', belt: '#2a1a10' };
+
+function patron(seed) {
+  const r = seededRandom(seed);
+  const pick = (a) => a[Math.floor(r() * a.length)];
+  const female = r() < 0.5;
+  const o = {
+    skin: pick(['#e0b294', '#c99a7a', '#a87454', '#7a4e32', '#f0c8a8']),
+    hair: pick(['#2a1e16', '#5a3a22', '#8a6a3a', '#1a1412', '#7a7068', '#a0522d']),
+    hairStyle: female ? pick(['long', 'bun', 'ponytail', 'updo']) : pick(['short', 'short', 'balding', 'slick']),
+    beard: female ? null : pick([null, 'full', 'moustache', 'stubble']),
+    shirt: pick(['#6a5a48', '#5a6a72', '#7a4a3a', '#4a5a3a', '#8a7a5a']),
+    pants: pick(['#3a342c', '#2c2a28', '#4a3a2a']),
+    boots: '#221a14',
+    pose: pick(['idle', 'idle', 'hold']),
+  };
+  if (female) o.dress = pick(['#6a2a3a', '#2a4a5a', '#5a4a2a', '#4a2a5a', '#3a5a4a']);
+  else if (r() < 0.6) o.coat = pick(['#4a3a2a', '#2a3440', '#5a2a22', '#3a3a30']);
+  if (o.pose === 'hold') o.right = pick(['mug', 'mug', 'goblet']);
+  return () => makeMini(buildHumanoid(o), { seed, base: 'wood' });
 }
 
-/** Pip the Peddler: floppy hat, giant backpack, crate of potions. */
-export function createMerchant() {
-  const m = chibiMaterials({
-    skin: '#f1c39c', hair: '#d8d0c4', tunic: '#5c9a4a', metal: '#c8c8c8',
-    accent: '#e8b63d', leather: '#7a4b2a', boots: '#5a3a24',
-  });
-  const root = new Group();
-  root.name = 'merchant';
-  root.add(createBase({ seed: 21, grass: '#8a9a5a' }));
-  const { figure, head, right, left, R } = buildChibi(m, { mustache: true });
-  root.add(figure);
+export const CAST = {
+  // ---- The party ----
+  fighter: { color: '#8a2a22' },
+  rogue: { color: '#3a4a3a' },
+  cleric: { color: '#b8a060' },
+  wizard: { color: '#3a4a8a' },
 
-  // Floppy wizard-ish hat
-  const hatMat = paint('#7a4fa8');
-  const brim = new Mesh(new CylinderGeometry(R * 1.45, R * 1.5, 0.025, 28), hatMat);
-  brim.position.y = R * 0.55;
-  brim.rotation.x = -0.12;
-  const cone = new Mesh(new ConeGeometry(R * 0.95, 0.32, 20), hatMat);
-  cone.position.set(0, R * 0.55 + 0.15, -0.03);
-  cone.rotation.set(-0.35, 0, 0.15);
-  const band = new Mesh(new TorusGeometry(R * 0.9, 0.018, 8, 24), paint('#e8b63d'));
-  band.rotation.x = Math.PI / 2 - 0.12;
-  band.position.y = R * 0.6;
-  head.add(brim, cone, band);
+  // ---- Waterdeep jail ----
+  kesk: { color: '#6a5a3a', make: human({ skin: '#d8a888', hair: '#141010', hairStyle: 'short', beard: 'stubble', shirt: '#6a5a44', pants: '#3a3228', boots: '#2a2018', pose: 'crossed', build: 0.92 }, { base: 'stone', seed: 3 }) },
+  hobb: { color: '#7a6a5a', make: human({ skin: '#e0b8a0', hair: '#9a948c', hairStyle: 'balding', beard: 'full', shirt: '#5a4a3a', coat: '#4a3e32', coatLen: 'knee', pants: '#3a3228', right: 'mug', build: 1.1 }, { base: 'stone', seed: 4 }) },
+  dunmore: { color: '#2f4a3a', make: human({ ...WATCH, skin: '#d8a888', hair: '#4a3020', beard: 'moustache' }, { base: 'stone', seed: 5 }) },
+  rell: { color: '#2f4a3a', make: human({ ...WATCH, skin: '#a87454', hair: '#1a1412', hairStyle: 'ponytail' }, { base: 'stone', seed: 6 }) },
 
-  // Backpack with bedroll and hanging pan
-  const pack = new Mesh(new BoxGeometry(0.28, 0.32, 0.16), paint('#9a6a3a'));
-  pack.position.set(0, 0.36, -0.16);
-  const roll = new Mesh(new CylinderGeometry(0.06, 0.06, 0.32, 14), paint('#b8443c'));
-  roll.rotation.z = Math.PI / 2;
-  roll.position.set(0, 0.56, -0.16);
-  const pan = new Mesh(new CylinderGeometry(0.07, 0.06, 0.02, 16), metal('#555'));
-  pan.rotation.x = Math.PI / 2;
-  pan.position.set(0.12, 0.3, -0.25);
-  figure.add(pack, roll, pan);
+  // ---- The Splintered Stair ----
+  ilsa: { color: '#7a2a2a', make: human({ skin: '#e8c0a0', hair: '#6a5a50', hairStyle: 'bun', dress: '#6a2a2a', apron: '#d8d0c0', right: 'keys', pose: 'hold' }, { base: 'wood', seed: 8 }) },
+  rat: { color: '#6a625a', make: () => makeMini(buildRat(), { base: 'wood', radius: 0.14, top: 0.35, seed: 9 }) },
 
-  // Holding up a potion
-  right.arm.rotation.set(-1.4, 0, -0.2);
-  const held = bottle('#ff5a7a');
-  held.position.y = 0.02;
-  right.hand.add(held);
-  left.arm.rotation.set(0, 0, 0.25);
+  // ---- Docks Ward streets ----
+  grocer: { color: '#5a7a3a', make: human({ skin: '#f0c8a8', hair: '#8a5a2a', hairStyle: 'bun', dress: '#4a5a3a', apron: '#c8c0a8', cloak: '#5a3a2a', right: 'cloth', pose: 'hold' }, { base: 'snow', seed: 10 }) },
+  armorer: { color: '#6a4a2a', make: human({ skin: '#c99a7a', hair: '#2a1e16', hairStyle: 'balding', beard: 'full', shirt: '#5a4a3a', apron: '#3a2618', pants: '#2c2a26', right: 'hammer', build: 1.2, height: 1.04 }, { base: 'snow', seed: 11 }) },
+  jackal1: { color: '#8a6a3a', make: () => makeMini(buildJackal(0), { base: 'snow', radius: 0.22, top: 0.55, seed: 12 }) },
+  jackal2: { color: '#8a6a3a', make: () => makeMini(buildJackal(1), { base: 'snow', radius: 0.22, top: 0.55, seed: 13 }) },
+  jackal3: { color: '#8a6a3a', make: () => makeMini(buildJackal(2), { base: 'snow', radius: 0.22, top: 0.55, seed: 14 }) },
+  jackal4: { color: '#8a6a3a', make: () => makeMini(buildJackal(3), { base: 'snow', radius: 0.22, top: 0.55, seed: 15 }) },
 
-  // Crate of potions beside him
-  const crate = new Group();
-  const box = new Mesh(new BoxGeometry(0.2, 0.12, 0.16), paint('#b07b45'));
-  box.position.y = 0.06;
-  crate.add(box);
-  ['#5ab0ff', '#7ce05a', '#ffcf4a'].forEach((c, i) => {
-    const b = bottle(c);
-    b.position.set(-0.06 + i * 0.06, 0.12, 0);
-    crate.add(b);
-  });
-  crate.position.set(0.24, 0.07, 0.12);
-  crate.rotation.y = -0.4;
-  root.add(crate);
+  // ---- The dray road ----
+  tam: { color: '#5a4a3a', make: human({ skin: '#d8a888', hair: '#7a7068', hairStyle: 'short', beard: 'full', shirt: '#4a3e32', coat: '#3a3020', coatLen: 'knee', hat: 'wide', hatColor: '#2a2018', right: 'lantern', pose: 'hold' }, { base: 'snow', seed: 16 }) },
+  bandit: { color: '#4a3a3a', make: human({ ...BANDIT, skin: '#c99a7a', hair: '#2a1e16', right: 'dagger', left: 'dagger', pose: 'guard' }, { base: 'snow', seed: 17 }) },
+  banditBoss: { color: '#5a2a2a', make: human({ ...BANDIT, skin: '#e0b294', hair: '#5a3a22', beard: 'full', coat: '#3a2a22', cloak: '#4a2a24', hatColor: '#4a2a24', right: 'shortsword', build: 1.12 }, { base: 'snow', seed: 18 }) },
 
-  castAll(root);
-  const idle = createIdle(root, figure, head);
-  return { object: root, name: 'Pip the Peddler', ...idle };
-}
+  // ---- The Yawning Portal ----
+  lillian: {
+    color: '#8a1f3a',
+    make: () => makeShapeshifter(
+      buildHumanoid({ skin: '#f0d0b8', hair: '#120c0a', hairStyle: 'long', dress: '#7a0f24', hat: 'circlet', pose: 'sing' }),
+      buildYuanTi(),
+      { base: 'wood', seed: 19, top: 1.1 },
+    ),
+  },
+  guitarist: {
+    color: '#5a3a6a',
+    make: () => makeShapeshifter(
+      buildHumanoid({ skin: '#e0b294', hair: '#3a2a1a', hairStyle: 'long', beard: 'stubble', shirt: '#2a2a3a', coat: '#4a2a5a', coatLen: 'hip', pants: '#1e1c1a', instrument: 'guitar', pose: 'guitar' }),
+      buildJackalwere({ shirt: '#2a2a3a', coat: '#4a2a5a', fur: '#8a6a44' }),
+      { base: 'wood', seed: 20 },
+    ),
+  },
+  bartender: {
+    color: '#6a4a2a',
+    make: () => makeShapeshifter(
+      buildHumanoid({ skin: '#d8a888', hair: '#5a3a22', hairStyle: 'short', beard: 'moustache', shirt: '#c8c0a8', apron: '#4a3a2a', pants: '#2c2a26', right: 'cloth', left: 'mug', pose: 'both' }),
+      buildJackalwere({ shirt: '#c8c0a8', fur: '#a08058' }),
+      { base: 'wood', seed: 21 },
+    ),
+  },
+  bouncer: {
+    color: '#3a3a3a',
+    make: () => makeShapeshifter(
+      buildHumanoid({ skin: '#8a5a3a', hair: '#141010', hairStyle: 'bald', beard: 'full', shirt: '#2a2622', coat: '#1e1c1a', coatLen: 'hip', pants: '#1e1c1a', pose: 'crossed', build: 1.28, height: 1.06 }),
+      buildJackalwere({ shirt: '#2a2622', fur: '#6a5438', build: 1.3, height: 1.1 }),
+      { base: 'wood', seed: 22, top: 1.15 },
+    ),
+  },
+  bigman: { color: '#4a4a4a', make: human({ skin: '#c99a7a', hair: '#3a3028', hairStyle: 'short', beard: 'full', shirt: '#3a3632', coat: '#5a5a58', coatLen: 'ankle', pants: '#2a2826', hat: 'wide', hatColor: '#3a3a38', build: 1.3, height: 1.08 }, { base: 'wood', seed: 23, top: 1.15 }) },
+  eleana: { color: '#5a2a6a', make: human({ skin: '#f0d0b8', hair: '#c8a060', hairStyle: 'updo', dress: '#4a2060', hat: 'circlet', right: 'goblet' }, { base: 'wood', seed: 24 }) },
+  gustavo: { color: '#2a2a2a', make: human({ skin: '#d8a888', hair: '#0e0c0a', hairStyle: 'slick', beard: 'stubble', shirt: '#e8e0d0', coat: '#1a1a1e', coatLen: 'knee', pants: '#1a1a1e', boots: '#0e0c0a', right: 'goblet', build: 1.18 }, { base: 'wood', seed: 25 }) },
+  date: { color: '#8a2a3a', make: human({ skin: '#e8c0a0', hair: '#7a1a1a', hairStyle: 'long', dress: '#a01a2a', right: 'goblet' }, { base: 'wood', seed: 26 }) },
+  patron1: { color: '#5a4a3a', make: patron(31) },
+  patron2: { color: '#5a4a3a', make: patron(32) },
+  patron3: { color: '#5a4a3a', make: patron(33) },
+  patron4: { color: '#5a4a3a', make: patron(34) },
+  patron5: { color: '#5a4a3a', make: patron(35) },
+  patron6: { color: '#5a4a3a', make: patron(36) },
+  aeh2: { color: '#8a3a2a', make: human({ skin: '#e0b294', hair: '#a0522d', hairStyle: 'short', shirt: '#4a3a2a', coat: '#5a3a22', coatLen: 'ankle', pants: '#2c2a26', hat: 'wide', hatColor: '#3a2a1a', cloak: '#8a2a1a', right: 'crossbow' }, { base: 'wood', seed: 27 }) },
+  oz2: { color: '#4a4a3a', make: human({ skin: '#a87454', hair: '#3a3a3a', hairStyle: 'short', beard: 'full', shirt: '#3a3a30', coat: '#2a2a22', coatLen: 'ankle', pants: '#1e1c1a', hat: 'wide', hatColor: '#1e1c1a', right: 'sword', build: 1.1 }, { base: 'wood', seed: 28 }) },
+  wj1: { color: '#7a5a3a', make: () => makeMini(buildJackalwere({ fur: '#9a7a52' }), { base: 'wood', seed: 40 }) },
+  wj2: { color: '#7a5a3a', make: () => makeMini(buildJackalwere({ fur: '#8a6a44', shirt: '#3a3a30' }), { base: 'wood', seed: 41 }) },
+  wj3: { color: '#7a5a3a', make: () => makeMini(buildJackalwere({ fur: '#a8865a', shirt: '#4a3a3a' }), { base: 'wood', seed: 42 }) },
 
-/** Sergeant Bramble: plumed helmet, tabard, long spear. */
-export function createGuard() {
-  const m = chibiMaterials({
-    skin: '#e9b48e', hair: '#5a3a24', tunic: '#b8443c', metal: '#bfc6cf',
-    accent: '#e8b63d', leather: '#5a3a24', boots: '#3a2a20',
-  });
-  const root = new Group();
-  root.name = 'guard';
-  root.add(createBase({ seed: 31 }));
-  const { figure, head, torso, right, left, R } = buildChibi(m, { hair: true, mustache: true });
-  root.add(figure);
+  // ---- The basement ----
+  aeh: { color: '#8a3a2a', make: human({ skin: '#e0b294', hair: '#a0522d', hairStyle: 'short', shirt: '#4a3a2a', coat: '#5a3a22', coatLen: 'ankle', pants: '#2c2a26', cloak: '#8a2a1a', pose: 'table', seated: true }, { base: 'stone', seed: 27 }) },
+  oz: { color: '#4a4a3a', make: human({ skin: '#a87454', hair: '#3a3a3a', hairStyle: 'short', beard: 'full', shirt: '#3a3a30', coat: '#2a2a22', coatLen: 'ankle', pants: '#1e1c1a', pose: 'table', seated: true, build: 1.1 }, { base: 'stone', seed: 28 }) },
 
-  // Helmet + plume
-  const helm = new Mesh(new SphereGeometry(R * 1.1, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), m.metal);
-  helm.rotation.x = -0.15;
-  const helmRim = new Mesh(new TorusGeometry(R * 1.08, 0.02, 8, 28), m.metal);
-  helmRim.rotation.x = Math.PI / 2 - 0.15;
-  helmRim.position.y = 0.0;
-  const nose = new Mesh(new BoxGeometry(0.025, 0.1, 0.02), m.metal);
-  nose.position.set(0, 0.0, R * 1.07);
-  const plume = new Mesh(new SphereGeometry(0.06, 12, 10), paint('#e84a3c'));
-  plume.scale.set(0.6, 1.3, 1.8);
-  plume.position.set(0, R * 1.15, -0.02);
-  head.add(helm, helmRim, nose, plume);
+  // ---- The back alley ----
+  greycoat: { color: '#4a4a4a', make: () => makeMini(buildJackalwere({ coat: '#5a5a58', fur: '#7a6448', build: 1.3, height: 1.1 }), { base: 'snow', seed: 43, top: 1.15 }) },
+  jw4: { color: '#7a5a3a', make: () => makeMini(buildJackalwere({ fur: '#9a7a52' }), { base: 'snow', seed: 44 }) },
+  jw5: { color: '#7a5a3a', make: () => makeMini(buildJackalwere({ fur: '#a08058', shirt: '#3a3632' }), { base: 'snow', seed: 45 }) },
+  barjack: { color: '#6a4a2a', make: () => makeMini(buildJackalwere({ shirt: '#c8c0a8', fur: '#a08058', right: 'sack' }), { base: 'snow', seed: 21 }) },
+};
 
-  // Chest plate over tabard
-  const plate = new Mesh(new SphereGeometry(0.125, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.6), m.metal);
-  plate.scale.set(1, 0.9, 0.8);
-  plate.position.y = 0.3;
-  figure.add(plate);
-  torso.scale.z = 0.9;
-
-  // Spear held upright
-  right.arm.rotation.set(-0.5, 0, -0.15);
-  const spear = new Group();
-  const shaft = new Mesh(new CylinderGeometry(0.014, 0.014, 0.95, 8), paint('#7a5232'));
-  shaft.position.y = 0.2;
-  const head2 = new Mesh(new ConeGeometry(0.035, 0.12, 4), m.metal);
-  head2.position.y = 0.73;
-  const pennant = new Mesh(new BoxGeometry(0.004, 0.08, 0.12), paint('#e8b63d'));
-  pennant.position.set(0, 0.6, -0.07);
-  spear.add(shaft, head2, pennant);
-  spear.rotation.x = 0.5;
-  right.hand.add(spear);
-  left.arm.rotation.set(-0.2, 0, 0.3);
-
-  castAll(root);
-  const idle = createIdle(root, figure, head);
-  return { object: root, name: 'Sergeant Bramble', ...idle };
-}
-
-function fish(color = '#8fb8d8') {
-  const g = new Group();
-  const body = new Mesh(new SphereGeometry(0.06, 12, 8), paint(color, { roughness: 0.4 }));
-  body.scale.set(0.5, 0.9, 1.9);
-  const tail = new Mesh(new ConeGeometry(0.05, 0.07, 4), paint(color));
-  tail.rotation.x = -Math.PI / 2;
-  tail.scale.set(0.3, 1, 1);
-  tail.position.z = -0.13;
-  const eye = new Mesh(new SphereGeometry(0.012, 6, 4), paint('#111'));
-  eye.position.set(0.028, 0.015, 0.07);
-  g.add(body, tail, eye);
-  return g;
-}
-
-/** Barnacle Bess: fishmonger with a bandana, apron and a fish held high. */
-export function createFishmonger() {
-  const m = chibiMaterials({
-    skin: '#e8a882', hair: '#d0602a', tunic: '#3a7ab8', metal: '#c8c8c8',
-    accent: '#e8b63d', leather: '#5a3a24', boots: '#2a3a4a',
-  });
-  const root = new Group();
-  root.name = 'fishmonger';
-  root.add(createBase({ seed: 41, grass: '#d8c08a' }));
-  const { figure, head, right, left, R, onHead } = buildChibi(m);
-  root.add(figure);
-
-  // Bandana + knot
-  const bandMat = paint('#d6473b');
-  const band = new Mesh(new SphereGeometry(R * 1.08, 28, 12, 0, Math.PI * 2, 0, Math.PI * 0.4), bandMat);
-  band.rotation.x = -0.35;
-  const knot = new Mesh(new SphereGeometry(0.04, 10, 8), bandMat);
-  knot.position.set(0, R * 0.55, -R * 0.95);
-  const tails = new Mesh(new ConeGeometry(0.03, 0.1, 4), bandMat);
-  tails.position.set(0.03, R * 0.4, -R * 1.02);
-  tails.rotation.set(0.6, 0, 0.4);
-  head.add(band, knot, tails);
-  // Pigtails
-  for (const side of [-1, 1]) {
-    const tail = new Mesh(new SphereGeometry(0.06, 10, 8), m.hair);
-    tail.scale.set(0.8, 1.3, 0.8);
-    tail.position.set(side * R * 0.95, -0.06, -0.06);
-    head.add(tail);
-  }
-  // Apron
-  const apron = new Mesh(new BoxGeometry(0.2, 0.26, 0.02), paint('#f4f0e8'));
-  apron.position.set(0, 0.26, 0.11);
-  figure.add(apron);
-
-  right.arm.rotation.set(-2.4, 0, -0.15);
-  const held = fish('#7fb0d0');
-  held.rotation.set(Math.PI / 2, 0, 0);
-  held.position.y = -0.02;
-  right.hand.add(held);
-  left.arm.rotation.set(-0.2, 0, 0.5);
-
-  castAll(root);
-  const idle = createIdle(root, figure, head);
-  return { object: root, name: 'Barnacle Bess', ...idle };
-}
-
-/** Old Marla: lighthouse keeper in a yellow raincoat and sou'wester, holding a lantern. */
-export function createKeeper() {
-  const m = chibiMaterials({
-    skin: '#f0c8a8', hair: '#d8d4d0', tunic: '#f0c23a', metal: '#c8c8c8',
-    accent: '#3a3330', leather: '#3a3330', boots: '#2a3a4a',
-  });
-  const root = new Group();
-  root.name = 'keeper';
-  root.add(createBase({ seed: 51, grass: '#d8c08a' }));
-  const { figure, head, right, left, R, onHead } = buildChibi(m);
-  root.add(figure);
-
-  // Sou'wester hat: dome + sloped wide brim
-  const hatMat = paint('#f0c23a');
-  const dome = new Mesh(new SphereGeometry(R * 1.1, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.45), hatMat);
-  dome.rotation.x = -0.25;
-  const brim = new Mesh(new CylinderGeometry(R * 1.35, R * 1.6, 0.05, 24, 1, true), paint('#f0c23a', { side: 2 }));
-  brim.position.set(0, R * 0.25, -0.03);
-  brim.rotation.x = -0.25;
-  head.add(dome, brim);
-  // Bun
-  const bun = new Mesh(new SphereGeometry(0.07, 12, 10), m.hair);
-  bun.position.set(0, R * 0.2, -R * 1.05);
-  head.add(bun);
-  // Round glasses
-  for (const side of [-1, 1]) {
-    const lens = new Mesh(new TorusGeometry(0.04, 0.006, 6, 16), paint('#3a3330'));
-    lens.position.copy(onHead(side * 0.42, -0.08, 1, 1.04));
-    lens.lookAt(lens.position.clone().multiplyScalar(2));
-    head.add(lens);
-  }
-  // Raincoat buttons
-  for (const y of [0.24, 0.32, 0.4]) {
-    const b = new Mesh(new SphereGeometry(0.012, 6, 4), paint('#3a3330'));
-    b.position.set(0, y, 0.115);
-    figure.add(b);
-  }
-
-  // Lantern
-  right.arm.rotation.set(-0.9, 0, -0.25);
-  const lantern = new Group();
-  const frame = new Mesh(new BoxGeometry(0.08, 0.1, 0.08), paint('#3a3330'));
-  frame.position.y = -0.07;
-  const glow = new Mesh(new BoxGeometry(0.065, 0.085, 0.065), paint('#ffd36a', { emissive: '#ffb84a', emissiveIntensity: 1.2 }));
-  glow.position.y = -0.07;
-  const handle = new Mesh(new TorusGeometry(0.03, 0.006, 4, 10, Math.PI), paint('#3a3330'));
-  handle.position.y = -0.015;
-  lantern.add(frame, glow, handle);
-  lantern.rotation.x = 0.9;
-  right.hand.add(lantern);
-  left.arm.rotation.set(-0.1, 0, 0.3);
-
-  castAll(root);
-  const idle = createIdle(root, figure, head);
-  return { object: root, name: 'Old Marla', ...idle };
-}
+/** Characters that are just part of the crowd: clicking them gives a flavour line. */
+export const DECOR = new Set(['patron1', 'patron2', 'patron3', 'patron4', 'patron5', 'patron6', 'date']);

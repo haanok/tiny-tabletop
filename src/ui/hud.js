@@ -1,12 +1,17 @@
-import { attackBonus, sneakBonus, maxHp } from '../game/state.js';
-import { QUESTS } from '../game/quests.js';
+import { armour, baseAttack, maxHp, SETLIST } from '../game/state.js';
+import { PARTY } from '../game/checks.js';
 import { t } from '../i18n/i18n.js';
 
+const ITEM_ICONS = {
+  tickets: '🎟️', opener: '🗡️', note: '📜', amulet: '💀', lantern: '🏮', torch: '🔥',
+  stew: '🍲', ale: '🍺', snowballs: '❄️',
+};
+
 /**
- * Top-left status card + quest tracker.
- * render(state, { boardName, guidance })
+ * Top-left party card: hearts, purse, gear, inventory, the concert setlist and the current goal.
+ * render(state, { boardName, guidance, step })
  */
-export function createHUD({ onDrink, onTrack }) {
+export function createHUD({ onTrack }) {
   const el = document.createElement('div');
   el.id = 'hud';
   el.innerHTML = `
@@ -16,48 +21,72 @@ export function createHUD({ onDrink, onTrack }) {
     </div>
     <div class="hud-hearts"></div>
     <div class="hud-stats"></div>
-    <button class="hud-drink" type="button"></button>
-    <div class="hud-quests"></div>
+    <div class="hud-items"></div>
+    <div class="hud-setlist"></div>
+    <div class="hud-goal"></div>
   `;
   document.body.appendChild(el);
   const $ = (s) => el.querySelector(s);
-  $('.hud-drink').addEventListener('click', onDrink);
-  $('.hud-quests').addEventListener('click', (e) => {
-    const row = e.target.closest('[data-quest]');
-    if (row) onTrack(row.dataset.quest);
+  $('.hud-goal').addEventListener('click', (e) => {
+    if (e.target.closest('[data-act="trail"]')) onTrack();
   });
 
+  function items(s) {
+    const out = [];
+    const add = (id, label, count) => out.push(`<span class="hud-item" title="${label}">${ITEM_ICONS[id] ?? '•'}${count > 1 ? `<small>${count}</small>` : ''}</span>`);
+    const it = s.items;
+    if (it.tickets) add('tickets', t('ui.inv.tickets'));
+    if (it.opener) add('opener', t('ui.inv.opener'));
+    if (it.note) add('note', t('ui.inv.note'));
+    if (it.amulet) add('amulet', t(s.flags.amuletKnown ? 'ui.inv.amuletKnown' : 'ui.inv.amulet'));
+    if (it.lantern) add('lantern', t('ui.inv.lantern'));
+    if (it.torch) add('torch', t('ui.inv.torch'));
+    if (it.stew) add('stew', t('ui.inv.stew'), it.stew);
+    if (it.ale) add('ale', t('ui.inv.ale'), it.ale);
+    if (it.snowballs) add('snowballs', t('ui.inv.snowballs'), it.snowballs);
+    if (s.flags.searched.rat) out.push(`<span class="hud-item" title="${t('ui.inv.rat')}">🐀</span>`);
+    return out.join('');
+  }
+
+  function skillsTip() {
+    return Object.entries(PARTY).map(([role, sk]) =>
+      `${t(`party.${role}`)}: ${Object.entries(sk).map(([k, v]) => `${t(`skill.${k}`)} +${v}`).join(', ')}`).join('\n');
+  }
+
   return {
-    render(s, { boardName, guidance }) {
-      const title = s.titles.length ? `${t('ui.hero')} <span class="hud-title">${t(`title.${s.titles[s.titles.length - 1]}`)}</span>` : t('ui.hero');
-      $('.hud-drink').textContent = t('ui.drink');
-      $('.hud-name').innerHTML = title;
+    render(s, { boardName, guidance, step }) {
+      $('.hud-name').textContent = t('ui.party');
+      $('.hud-name').title = `${t('ui.skills')}\n${skillsTip()}`;
       $('.hud-place').textContent = `📍 ${boardName}`;
       const mx = maxHp(s);
       $('.hud-hearts').innerHTML = Array.from({ length: mx }, (_, i) =>
         `<span class="heart ${i < s.hp ? 'full' : 'empty'}">♥</span>`).join('');
+      const weapon = s.gear.shortsword ? `, ${t('ui.inv.shortsword')}` : s.gear.dagger ? `, ${t('ui.inv.dagger')}` : '';
       $('.hud-stats').innerHTML = `
         <span title="${t('ui.gold')}"><i class="coin"></i>${s.gold}</span>
-        <span title="${t('ui.attack')}">⚔️ +${attackBonus(s)}</span>
-        <span title="${t('ui.sneak')}">🥾 +${sneakBonus(s)}</span>
-        <span title="${t('ui.potions')}">🧪 ${s.potions}</span>
-        <span title="${t('ui.clovers')}">🍀 ${s.clovers}</span>
-        ${s.oil ? `<span title="${t('ui.oil')}">🔥 ${s.oil}</span>` : ''}`;
-      $('.hud-drink').hidden = !(s.potions > 0 && s.hp < mx);
+        ${s.silver ? `<span title="${t('ui.silver')}"><i class="coin silver"></i>${s.silver}</span>` : ''}
+        <span title="${t('ui.attack')}${weapon}">⚔️ +${baseAttack(s)}</span>
+        <span title="${t('ui.armour')}${s.gear.leather ? `, ${t('ui.inv.leather')}` : ''}">🛡️ ${armour(s)}</span>`;
+      const inv = items(s);
+      $('.hud-items').innerHTML = inv;
+      $('.hud-items').hidden = !inv;
 
-      const known = Object.keys(QUESTS).map((id) => [id]).filter(([id]) => s.quests[id] !== 'none');
-      $('.hud-quests').innerHTML = known.length
-        ? `<div class="hud-qhead">${t('ui.quests')}</div>` + known.map(([id]) => {
-          const stage = s.quests[id];
-          const done = stage === 'complete';
-          const tracked = s.tracked === id;
-          return `<button type="button" class="hud-quest ${tracked ? 'tracked' : ''} ${done ? 'done' : ''}" data-quest="${id}" ${done ? 'disabled' : ''}>
-            <span class="hud-qtitle">${done ? '✓' : tracked ? '◉' : '○'} ${t(`quest.${id}.title`)}</span>
-            <span class="hud-qstep">${t(`quest.${id}.${stage}`)}</span>
-            ${tracked && guidance ? `<span class="hud-qguide">➜ ${guidance}</span>` : ''}
-          </button>`;
-        }).join('')
-        : `<div class="hud-qhead">${t('ui.quests')}</div><div class="hud-qempty">${t('ui.noQuests')}</div>`;
+      const showSet = s.songs > 0 && s.flags.finale === 'none';
+      $('.hud-setlist').hidden = !showSet;
+      if (showSet) {
+        const pips = Array.from({ length: SETLIST }, (_, i) => `<span class="pip ${i < s.songs ? 'on' : ''}"></span>`).join('');
+        $('.hud-setlist').innerHTML = `<div class="hud-sethead">🎵 ${t('ui.setlist', { n: s.songs, max: SETLIST })}</div><div class="pips">${pips}</div>`;
+        $('.hud-setlist').title = t('ui.setlistTip', { max: SETLIST });
+        $('.hud-setlist').classList.toggle('late', s.songs >= SETLIST - 2);
+      }
+
+      const goal = t(`story.${step.id}`, step.params);
+      $('.hud-goal').innerHTML = `
+        <div class="hud-qhead">${t('ui.goal')}
+          <button type="button" class="hud-trail ${s.tracked ? 'on' : ''}" data-act="trail" title="${t('ui.trail')}">${s.tracked ? '◉' : '○'}</button>
+        </div>
+        <div class="hud-qstep">${goal}</div>
+        ${guidance && s.tracked ? `<div class="hud-qguide">➜ ${guidance}</div>` : ''}`;
     },
   };
 }

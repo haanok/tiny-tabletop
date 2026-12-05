@@ -1,7 +1,6 @@
 import GUI from 'lil-gui';
-import { DEFAULT_PALETTE } from '../minis/hero.js';
 
-export function createDebugUI({ fx, hero }) {
+export function createDebugUI({ fx, lights }) {
   const gui = new GUI({ title: 'Look & feel' });
   gui.close();
 
@@ -12,7 +11,7 @@ export function createDebugUI({ fx, hero }) {
   lens.add(fx.params, 'falloff', 0.02, 0.8, 0.001).name('falloff');
   lens.add(fx.params, 'blur', 0, 8, 0.01).name('blur strength');
 
-  const grade = gui.addFolder('Toy grade');
+  const grade = gui.addFolder('Grade');
   grade.add(fx.params, 'saturation', 0, 2, 0.01);
   grade.add(fx.params, 'contrast', 0.6, 1.6, 0.01);
   grade.add(fx.params, 'vignette', 0, 1, 0.01);
@@ -21,12 +20,15 @@ export function createDebugUI({ fx, hero }) {
   grade.add(fx.params, 'bloom', 0, 2, 0.01);
   grade.close();
 
-  const colors = gui.addFolder('Hero paint');
-  for (const key of Object.keys(DEFAULT_PALETTE)) {
-    colors.addColor(hero.palette, key).onChange(() => hero.setPalette({}));
-  }
-  colors.add({ reset: () => { hero.setPalette(DEFAULT_PALETTE); colors.controllers.forEach((c) => c.updateDisplay()); } }, 'reset');
-  colors.close();
+  const ao = gui.addFolder('Ambient occlusion');
+  ao.add(fx.params, 'ao').name('enabled');
+  ao.add(fx.params, 'aoStrength', 0, 2, 0.01).name('strength');
+  ao.close();
+
+  const light = gui.addFolder('Lights');
+  light.add(lights.key, 'intensity', 0, 3, 0.01).name('moon / key').listen();
+  light.add(lights.hemi, 'intensity', 0, 2, 0.01).name('ambient').listen();
+  light.close();
 
   return gui;
 }

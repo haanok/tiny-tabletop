@@ -4,6 +4,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { TiltShiftShader, GradeShader } from './TiltShiftShader.js';
 
 export function createPostFX(renderer, scene, camera) {
@@ -12,8 +13,19 @@ export function createPostFX(renderer, scene, camera) {
   const composer = new EffectComposer(renderer, target);
 
   composer.addPass(new RenderPass(scene, camera));
-  // Soft glow on lamps, windows, ember eyes and enchanted blades.
-  const bloom = new UnrealBloomPass(size.clone(), 0.55, 0.5, 0.9);
+
+  // Ground-truth ambient occlusion: contact shadows in corners, under furniture and between cobbles.
+  const ao = new GTAOPass(scene, camera, size.x, size.y);
+  ao.output = GTAOPass.OUTPUT.Default;
+  ao.blendIntensity = 1.0;
+  try {
+    ao.updateGtaoMaterial({ radius: 0.45, distanceExponent: 1.5, thickness: 1.2, scale: 1.1, samples: 12 });
+    ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
+  } catch { /* older three: defaults are fine */ }
+  composer.addPass(ao);
+
+  // Soft glow on fires, lamps, lit windows and glowing eyes.
+  const bloom = new UnrealBloomPass(size.clone(), 0.55, 0.5, 0.88);
   composer.addPass(bloom);
 
   // Two H+V blur pairs: the second, at half radius, smooths out tap artifacts.
@@ -35,15 +47,17 @@ export function createPostFX(renderer, scene, camera) {
   const params = {
     autoFocus: true,
     focusY: 0.45,
-    band: 0.07,
-    falloff: 0.32,
-    blur: 3.2,
-    saturation: 0.92,
-    contrast: 1.22,
-    vignette: 0.85,
-    tint: 0.6,
-    grain: 0.035,
-    bloom: 0.55,
+    band: 0.1,
+    falloff: 0.4,
+    blur: 2.2,
+    saturation: 0.9,
+    contrast: 1.12,
+    vignette: 0.75,
+    tint: 0.45,
+    grain: 0.03,
+    bloom: 0.6,
+    ao: true,
+    aoStrength: 1.0,
   };
 
   function apply() {
@@ -60,6 +74,8 @@ export function createPostFX(renderer, scene, camera) {
     grade.uniforms.tint.value = params.tint;
     grade.uniforms.grain.value = params.grain;
     bloom.strength = params.bloom;
+    ao.enabled = params.ao;
+    ao.blendIntensity = params.aoStrength;
   }
 
   function setSize(w, h) {
