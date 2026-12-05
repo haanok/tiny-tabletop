@@ -38,6 +38,7 @@ import { createDialog } from './ui/dialog.js';
 import { createBanner } from './ui/banner.js';
 import { createDebugUI } from './ui/debug.js';
 import { createSettings } from './ui/settings.js';
+import { createRealDice } from './ui/realDice.js';
 import { createState, SETLIST, concertOn } from './game/state.js';
 import { currentStep, isPresent, exitOpen, routeHint } from './game/story.js';
 import { bestAt } from './game/checks.js';
@@ -68,7 +69,8 @@ const snow = createSnow(scene);
 
 const audio = createAudio();
 const labels = createLabels(camera);
-const dice = createDice(scene, labels, (name, o) => audio.sfx(name, o));
+const realDice = createRealDice({ sfx: (name) => audio.sfx(name) });
+const dice = createDice(scene, labels, (name, o) => audio.sfx(name, o), (sides) => realDice.ask(sides));
 const dialog = createDialog({ onChoose: () => audio.sfx('select') });
 const banner = createBanner();
 const waypoint = createWaypoint(scene);
@@ -694,7 +696,7 @@ window.addEventListener('resize', () => {
 
 // ---------------- Start ----------------
 createDebugUI({ fx, lights });
-createSettings(audio);
+createSettings(audio, realDice);
 table.recenter(board.W / 2, board.H / 2);
 changed();
 scenes.intro();

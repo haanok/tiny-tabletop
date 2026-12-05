@@ -7,6 +7,8 @@ export default {
     music: `Music`,
     sfx: `Sound effects`,
     language: `Language`,
+    realDiceOff: `Real dice: off (the game rolls for you). Click to roll your own dice.`,
+    realDiceOn: `Real dice: on (you roll and enter the number). Click to let the game roll.`,
     entering: `Entering`,
     find: `Find it here`,
     route: `Take the {side} way to {next}`,
@@ -72,6 +74,12 @@ export default {
     strength: `Strength`, dexterity: `Dexterity`, athletics: `Athletics`, perception: `Perception`, sleight: `Sleight of Hand`,
     stealth: `Stealth`, religion: `Religion`, insight: `Insight`, medicine: `Medicine`, persuasion: `Persuasion`,
     intimidation: `Intimidation`, arcana: `Arcana`, investigation: `Investigation`, history: `History`,
+  },
+
+  dice: {
+    prompt: `Roll a real d{sides}`,
+    hint: `Tap the number you rolled, or type it and press Enter.`,
+    auto: `Roll for me (Esc)`,
   },
 
   check: {

@@ -8,6 +8,8 @@ export default {
     music: 'Musikk',
     sfx: 'Lydeffekter',
     language: 'Språk',
+    realDiceOff: 'Ekte terninger: av (spillet slår for deg). Klikk for å bruke dine egne terninger.',
+    realDiceOn: 'Ekte terninger: på (du slår og skriver inn tallet). Klikk for å la spillet slå.',
     entering: 'Velkommen til',
     find: 'Den er her',
     route: 'Gå mot {side} til {next}',
@@ -47,6 +49,12 @@ export default {
     strength: 'Styrke', dexterity: 'Smidighet', athletics: 'Atletikk', perception: 'Oppmerksomhet', sleight: 'Fingerferdighet',
     stealth: 'Sniking', religion: 'Religion', insight: 'Innsikt', medicine: 'Medisin', persuasion: 'Overtalelse',
     intimidation: 'Skremming', arcana: 'Magikunnskap', investigation: 'Etterforskning', history: 'Historie',
+  },
+
+  dice: {
+    prompt: 'Slå en ekte d{sides}',
+    hint: 'Trykk på tallet du slo, eller skriv det og trykk Enter.',
+    auto: 'Slå for meg (Esc)',
   },
 
   check: {

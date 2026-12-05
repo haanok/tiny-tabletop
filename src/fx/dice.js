@@ -57,8 +57,9 @@ function makeDie(geo, color) {
 /**
  * Physical-looking dice that drop, bounce and settle, then show their number.
  * roll(at, groundY, judge?, sides = 20) resolves with the result once the number is shown.
+ * askReal(sides) may resolve a number the player rolled on a real die (or null to roll here).
  */
-export function createDice(scene, labels, sfx = () => {}) {
+export function createDice(scene, labels, sfx = () => {}, askReal = async () => null) {
   const R = 0.17;
   const dice = { 20: makeDie(new IcosahedronGeometry(R, 0), '#8a1a22'), 10: makeDie(d10Geometry(R * 1.05), '#1e3a5a') };
   for (const d of Object.values(dice)) scene.add(d);
@@ -95,11 +96,16 @@ export function createDice(scene, labels, sfx = () => {}) {
     tag?.remove();
     for (const d of Object.values(dice)) d.visible = false;
     die = dice[sides] ?? dice[20];
-    const result = 1 + Math.floor(Math.random() * sides);
+    const real = await askReal(sides);
+    const result = real ?? 1 + Math.floor(Math.random() * sides);
     die.visible = true;
-    die.position.set(at.x - 0.4, ground + 1.6, at.z + 0.4);
     die.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
-    await new Promise((done) => {
+    if (real != null) {
+      // A real die was rolled: set ours down on the table to show the number.
+      die.position.set(at.x, ground + R * 0.8, at.z);
+      sfx('diceBounce', { strength: 0.6 });
+    } else await new Promise((done) => {
+      die.position.set(at.x - 0.4, ground + 1.6, at.z + 0.4);
       sim = {
         ground,
         bounces: 0,

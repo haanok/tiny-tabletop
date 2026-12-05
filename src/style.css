@@ -201,6 +201,27 @@ canvas { display: block; touch-action: none; }
 .exit-label .lock { font-size: 11px; }
 .popup.info { font-size: 14px; color: var(--ink); background: #15110ee6; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--parchment-edge); }
 
+/* ---------- Real dice prompt ---------- */
+#realdice { position: fixed; inset: 0; display: grid; place-items: center; z-index: 15; background: #0006; }
+#realdice[hidden] { display: none; }
+.rd-card {
+  width: min(400px, calc(100vw - 32px)); box-sizing: border-box; padding: 18px 20px 16px; text-align: center;
+  color: var(--ink); background: var(--parchment); border: 3px solid var(--parchment-edge); border-radius: 8px;
+  box-shadow: 0 16px 50px #000c; animation: diepop .2s ease-out;
+}
+.rd-title { font: 800 20px var(--display); letter-spacing: .04em; color: #fff0d0; }
+.rd-hint { font-size: 13px; color: var(--ink-soft); margin: 4px 0 6px; }
+.rd-typed { font: 800 28px var(--display); color: var(--gold); min-height: 34px; }
+.rd-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 6px 0 12px; }
+.rd-grid button {
+  font: 700 17px var(--font); color: var(--ink); cursor: pointer; padding: 9px 0;
+  background: var(--panel-hi); border: 2px solid var(--parchment-edge); border-radius: 8px;
+}
+.rd-grid button:hover { border-color: var(--gold); background: var(--panel-hover); }
+.rd-grid button.max { border-color: #b8901a; color: #f5c542; }
+.rd-grid button.min { border-color: #7a2a2a; color: #ff8a7a; }
+.rd-auto { font: 600 13px var(--font); color: var(--ink-soft); background: none; border: 0; cursor: pointer; text-decoration: underline; }
+
 /* ---------- Ending card ---------- */
 #ending {
   position: fixed; inset: 0; display: grid; place-items: center; background: #000000b0;
