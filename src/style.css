@@ -206,6 +206,8 @@ canvas { display: block; touch-action: none; }
   position: fixed; inset: 0; display: grid; place-items: center; background: #000000b0;
   opacity: 0; transition: opacity 1.2s ease; z-index: 20;
 }
+#ending[hidden] { display: none; }
+#ending:not(.show) { pointer-events: none; }
 #ending.show { opacity: 1; }
 #ending.ending-death { background: #120000d8; }
 .ending-card {
